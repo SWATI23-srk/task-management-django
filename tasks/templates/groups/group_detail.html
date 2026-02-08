@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block title %}Group: {{ group.name }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-4">
+    <div class="col-md-10">
+        <div class="card shadow-sm border-0">
+            <div class="card-body">
+
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h3 class="text-white bg-primary p-2 rounded">
+                        <i class="fas fa-users-cog me-2"></i> Group: {{ group.name }}
+                    </h3>
+                    <div>
+                        <a href="{% url 'task_create_for_group' group.id %}" class="btn btn-primary me-2">
+                            <i class="fas fa-plus-circle"></i> Add Task to Group
+                        </a>
+                        <a href="{% url 'group_edit' group.id %}" class="btn btn-dark me-2">
+                            <i class="fas fa-edit"></i> Edit Group
+                        </a>
+                        <a href="{% url 'group_manage_members' group.id %}" class="btn btn-dark me-2">
+                            <i class="fas fa-user-cog"></i> Manage Members
+                        </a>
+                        <a href="{% url 'group_delete' group.id %}" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete Group
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Admin & Created Info -->
+                <p><strong>Admin:</strong> {{ group.admin.username }}</p>
+                <p><strong>Created:</strong> {{ group.created_at|date:"M d, Y H:i" }}</p>
+
+                <!-- Group Members -->
+                <hr>
+                <h5><i class="fas fa-users me-2"></i>Group Members ({{ members|length }})</h5>
+                <ul class="list-group mb-4">
+                  {% for member in members %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                      <span><i class="fas fa-user me-2"></i> {{ member.user.username }}</span>
+                      {% if member.user == group.admin %}
+                        <span class="badge bg-primary">Admin</span>
+                      {% endif %}
+                    </li>
+                  {% empty %}
+                    <li class="list-group-item">No members found.</li>
+                  {% endfor %}
+                </ul>
+
+
+
+                <!-- Group Tasks -->
+                <h5><i class="fas fa-tasks me-2"></i>Group Tasks ({{ tasks.count }})</h5>
+
+                {% if tasks %}
+                <div class="table-responsive">
+                  <table class="table table-hover align-middle">
+                    <thead>
+                      <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Due Date</th>
+                        <th scope="col">Assignee</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                    {% for task in tasks %}
+                      <tr>
+                        <td>
+                          <h6 class="mb-0">{{ task.title }}</h6>
+                          {% if task.description %}
+                            <small class="text-muted">{{ task.description|truncatechars:50 }}</small>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if task.due_date %}
+                            <span class="badge bg-info text-dark rounded-pill">{{ task.due_date|date:"M d, Y" }}</span>
+                          {% else %}
+                            <span class="badge bg-secondary rounded-pill">No Due Date</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if task.assignee %}
+                            <span class="badge bg-light text-dark border">{{ task.assignee.username }}</span>
+                          {% else %}
+                            <span class="badge bg-light text-dark border">Unassigned</span>
+                          {% endif %}
+                        </td>
+                        <td>
+                          {% if task.status == 'completed' %}
+                            <span class="badge bg-success">Completed</span>
+                          {% elif task.status == 'ongoing' and task.due_date and task.due_date < today %}
+                            <span class="badge bg-danger">Overdue</span>
+                          {% else %}
+                            <span class="badge bg-warning text-dark">Ongoing</span>
+                          {% endif %}
+                        </td>
+                        <td class="text-center">
+                          <div class="d-flex justify-content-center">
+                              <a href="{% url 'task_update' task.id %}" class="btn btn-sm btn-outline-secondary me-2 rounded-pill" title="Edit Task">
+                                <i class="fas fa-edit"></i>
+                              </a>
+                              {% if task.status != 'completed' %}
+                              <form action="{% url 'task_complete' task.id %}" method="post" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-success me-2 rounded-pill" title="Mark as Complete">
+                                  <i class="fas fa-check"></i>
+                                </button>
+                              </form>
+                              {% endif %}
+                                <a href="{% url 'task_delete' task.id %}" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete Task">
+                                  <i class="fas fa-trash-alt"></i>
+                                </a>
+                          </div>
+                        </td>
+                      </tr>
+                    {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                {% else %}
+                  <div class="alert alert-info text-center" role="alert">
+                    No tasks have been added to this group yet.
+                    <p class="mt-2">
+                      <a href="{% url 'task_create_for_group' group.id %}" class="alert-link fw-bold">Add the first task!</a>
+                    </p>
+                  </div>
+                {% endif %}
+
+                <!-- Back Button -->
+                <a href="{% url 'group_list' %}" class="btn btn-dark mt-4">
+                    <i class="fas fa-arrow-left"></i> Back to Group List
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

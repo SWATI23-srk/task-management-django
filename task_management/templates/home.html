@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %} Home - Task Manager {% endblock %}
+
+{% block content %}
+<div class="text-center">
+
+    {% if not user.is_authenticated %}
+        <!-- Main Title -->
+        <h1 class="display-4 fw-bold text-secondary mb-3">
+            Welcome to Task Manager!
+        </h1>
+
+        <!-- Subtitle -->
+        <p class="lead mb-4">
+            Your all-in-one solution for personal and collaborative task management.
+        </p>
+
+        <!-- Buttons -->
+        <div class="mt-3">
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg px-4 me-2">
+                <i class="fas fa-user-plus me-2"></i> Get Started - Register
+            </a>
+
+            <a href="{% url 'login' %}" class="btn btn-secondary btn-lg px-4">
+                <i class="fas fa-sign-in-alt me-2"></i> Login
+            </a>
+        </div>
+
+    {% else %}
+
+        <!-- For Logged-in Users -->
+        <h1 class="display-4 fw-bold text-secondary mb-3">
+            Welcome back, {{ user.username }}!
+        </h1>
+
+        <p class="lead mb-4">
+            Manage your tasks efficiently and collaborate with your groups.
+        </p>
+
+        <div class="mt-4">
+            <a href="{% url 'task_create' %}" class="btn btn-success btn-lg mx-2">
+                <i class="fas fa-plus me-2"></i>Create Task
+            </a>
+
+            <a href="{% url 'task_list' %}" class="btn btn-primary btn-lg mx-2">
+                <i class="fas fa-tasks me-2"></i>My Tasks
+            </a>
+
+            <a href="{% url 'group_list' %}" class="btn btn-secondary btn-lg mx-2">
+                <i class="fas fa-users me-2"></i>My Groups
+            </a>
+        </div>
+
+    {% endif %}
+</div>
+{% endblock %}

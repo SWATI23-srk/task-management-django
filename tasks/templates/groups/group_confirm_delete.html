@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Confirm Group Deletion{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center vh-100">
+  <div class="border rounded p-4 shadow" style="max-width: 500px; width: 100%; background-color: white;">
+    
+    <div class="alert alert-danger text-center mb-4">
+      <h4 class="mb-0">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        Confirm Group Deletion
+      </h4>
+    </div>
+
+    <p class="text-center">
+      Are you sure you want to delete the group:  
+      <span class="text-primary fw-bold">"{{ object.name }}"?</span>
+    </p>
+    <p class="text-center text-muted">
+      This will also delete all tasks associated with this group.
+    </p>
+
+    <form method="post" class="text-center mt-4">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger px-4 me-2">
+        <i class="bi bi-trash-fill me-1"></i> Yes, Delete Group
+      </button>
+      <a href="{% url 'group_list' %}" class="btn btn-dark px-4">
+        <i class="bi bi-x-circle me-1"></i> Cancel
+      </a>
+    </form>
+  </div>
+</div>
+{% endblock %}
