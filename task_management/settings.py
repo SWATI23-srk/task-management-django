@@ -23,7 +23,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # SECURITY WARNING: keep the secret key used in production secret!
 # SECRET_KEY = 'django-insecure-3-=jlu3fezqo-o-%!9)s&x0kt1jskk7-(kbc#dx5g9blz%ft1t'
-SECRET_KEY = config('SECRET_KEY')
+
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+DEBUG = os.getenv("DEBUG") == "True"
+
 
 # SECURITY WARNING: don't run with debug turned on in production!
 
